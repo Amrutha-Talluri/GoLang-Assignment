@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 func defercondition() {
 	fmt.Println("Start of the function")
@@ -101,6 +104,63 @@ func A() {
 		fmt.Println("Index", i, "=", numbers[i])
 	}
 }
+func fib() {
+	n := 10               // number of terms
+	fib := make([]int, n) // create a slice of size n
+
+	// first two terms
+	fib[0] = 0
+	fib[1] = 1
+
+	// generate the rest
+	for i := 2; i < n; i++ {
+		fib[i] = fib[i-1] + fib[i-2]
+	}
+
+	fmt.Println("Fibonacci sequence:")
+	fmt.Println(fib)
+}
+func max() {
+	// Define an array
+	numbers := [5]int{10, 25, 5, 30, 15}
+
+	// Assume the first element is the maximum
+	max := numbers[0]
+
+	// Loop through the array
+	for i := 1; i < len(numbers); i++ {
+		if numbers[i] > max {
+			max = numbers[i]
+		}
+	}
+
+	fmt.Println("Array elements:", numbers)
+	fmt.Println("Maximum number is:", max)
+}
+
+func pal() {
+	var word string
+	fmt.Print("Enter a word: ")
+	fmt.Scanln(&word)
+
+	// Convert to lowercase for case-insensitive comparison
+	word = strings.ToLower(word)
+
+	// Check palindrome
+	isPalindrome := true
+	for i := 0; i < len(word)/2; i++ {
+		if word[i] != word[len(word)-1-i] {
+			isPalindrome = false
+			break
+		}
+	}
+
+	if isPalindrome {
+		fmt.Println(word, "is a palindrome!")
+	} else {
+		fmt.Println(word, "is not a palindrome.")
+	}
+}
 
 func main() {
 
@@ -113,5 +173,8 @@ func main() {
 	xyz()
 	p()
 	A()
+	fib()
+	max()
+	pal()
 
 }
