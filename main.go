@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"strings"
+	"sync"
+	"time"
 )
 
 func defercondition() {
@@ -161,7 +163,117 @@ func pal() {
 		fmt.Println(word, "is not a palindrome.")
 	}
 }
+func sayHello() {
+	fmt.Println("Hello from goroutine!")
+}
 
+func H() {
+	// Start the goroutine
+	go sayHello()
+
+	// Print from main function
+	fmt.Println("Hello from main!")
+
+	// Wait for goroutine to finish before main exits
+	time.Sleep(time.Second)
+}
+func printNumbers(wg *sync.WaitGroup) {
+	defer wg.Done() // signal completion
+	for i := 1; i <= 5; i++ {
+		fmt.Println("Number:", i)
+	}
+}
+
+func printLetters(wg *sync.WaitGroup) {
+	defer wg.Done() // signal completion
+	for ch := 'A'; ch <= 'E'; ch++ {
+		fmt.Printf("Letter: %c\n", ch)
+	}
+}
+
+func group() {
+	var wg sync.WaitGroup
+
+	// Add two goroutines to the WaitGroup
+	wg.Add(2)
+
+	// Start both goroutines
+	go printNumbers(&wg)
+	go printLetters(&wg)
+
+	// Wait for both goroutines to finish
+	wg.Wait()
+
+	fmt.Println("Both goroutines finished!")
+}
+func sendNumbers(ch chan int) {
+	// Send numbers 1–5 into the channel
+	for i := 1; i <= 5; i++ {
+		ch <- i
+	}
+
+	// Close the channel after sending
+	close(ch)
+}
+
+func Am() {
+	// Create a channel
+	ch := make(chan int)
+
+	// Start a goroutine that sends numbers
+	go sendNumbers(ch)
+
+	// Receive and print numbers using for-range
+	for num := range ch {
+		fmt.Println("Received:", num)
+	}
+
+	fmt.Println("All numbers received. Channel closed.")
+}
+func sendMessage(ch chan string) {
+	// Sleep for 3 seconds before sending message
+	time.Sleep(3 * time.Second)
+	ch <- "Hello after 3 seconds!"
+}
+
+func Receive() {
+	ch := make(chan string)
+
+	// Start a goroutine that sends message after 3 seconds
+	go sendMessage(ch)
+
+	select {
+	case msg := <-ch:
+		fmt.Println("Received:", msg)
+	case <-time.After(2 * time.Second):
+		fmt.Println("Timeout! The goroutine took too long.")
+	}
+}
+func worker(input <-chan int, output chan<- int) {
+	for num := range input {
+		output <- num * 2 // multiply by 2 and send to output
+	}
+	close(output)
+}
+
+func G() {
+	input := make(chan int)
+	output := make(chan int)
+
+	// Start the worker goroutine
+	go worker(input, output)
+
+	// Send a number to the worker
+	go func() {
+		input <- 5
+		close(input)
+	}()
+
+	// Receive and print the processed result
+	for result := range output {
+		fmt.Println("Result:", result)
+	}
+}
 func main() {
 
 	fmt.Println("Hello, world")
@@ -176,5 +288,10 @@ func main() {
 	fib()
 	max()
 	pal()
+	H()
+	group()
+	Am()
+	Receive()
+	G()
 
 }
